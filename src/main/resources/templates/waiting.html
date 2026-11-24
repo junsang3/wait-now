@@ -6,6 +6,10 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="_csrf" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <title>Document</title>
 </head>
 <body>
@@ -23,6 +27,7 @@
         <button type="submit">웨이팅 취소</button>
     </form>
     <button type="button" onclick="subscribe()">착석 알림 받기</button>
+
     <script th:inline="javascript">
         const publicKey = [[${vapidPublicKey}]]
         const ticketToken = [[${waiting.ticketToken}]];
