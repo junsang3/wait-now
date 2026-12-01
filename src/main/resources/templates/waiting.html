@@ -10,24 +10,61 @@
     <meta name="theme-color" content="#ffffff">
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
-    <title>Document</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title th:text="${waiting.ticketNumber} + '번 · ' + ${waiting.store.name}">내 웨이팅</title>
 </head>
 <body>
-    <p th:text="${waiting.store.name}">매장이름</p>
-    <p th:text="${waiting.ticketNumber}">웨이팅 번호</p>
-    <p th:text="${waiting.status.label}">상태</p>
-    <p th:text="${position}">내 순서</p>
-    <p th:text="${waiting.partySize}">인원수</p>
-    <p th:text="${waiting.phoneNumber}">전화번호</p>
-    <p th:text="${waiting.createdAt}">등록시간</p>
-    <p th:text="${waiting.calledAt}">호출시간</p>
-    <p th:text="${waiting.finishedAt}">착석시간/취소시간</p>
-    <form th:action="@{/waitings/cancel}" method="post" onsubmit="return confirm('웨이팅을 취소할까요?')">
+<main class="page" th:with="status=${waiting.status.name()}">
+    <section class="card ticket">
+        <div class="ticket-head">
+            <span class="eyebrow" th:text="${waiting.store.name}">매장이름</span>
+            <p class="ticket-number" th:text="${waiting.ticketNumber}">1</p>
+            <span class="badge" th:classappend="'status-' + ${#strings.toLowerCase(status)}"
+                  th:text="${waiting.status.label}">상태</span>
+        </div>
+
+        <div class="ticket-tear"></div>
+
+        <div class="ticket-body stack">
+            <div class="callout callout-waiting" th:if="${status == 'WAITING'}">
+                내 순서 <strong th:text="${position}">1</strong>번째
+            </div>
+            <div class="callout callout-called" th:if="${status == 'CALLED'}">
+                지금 입장해주세요!
+            </div>
+            <div class="callout callout-done" th:if="${status == 'SEATED'}">착석이 완료됐어요</div>
+            <div class="callout callout-done" th:if="${status == 'CANCELED'}">취소된 웨이팅이에요</div>
+
+            <dl class="info">
+                <dt>인원</dt>
+                <dd th:text="${waiting.partySize} + '명'">인원수</dd>
+                <dt>전화번호</dt>
+                <dd th:text="${waiting.phoneNumber}">전화번호</dd>
+                <dt>등록시간</dt>
+                <dd th:text="${#temporals.format(waiting.createdAt, 'HH:mm')}">등록시간</dd>
+                <th:block th:if="${waiting.calledAt != null}">
+                    <dt>호출시간</dt>
+                    <dd th:text="${#temporals.format(waiting.calledAt, 'HH:mm')}">호출시간</dd>
+                </th:block>
+                <th:block th:if="${waiting.finishedAt != null}">
+                    <dt th:text="${status == 'SEATED' ? '착석시간' : '취소시간'}">종료시간</dt>
+                    <dd th:text="${#temporals.format(waiting.finishedAt, 'HH:mm')}">종료시간</dd>
+                </th:block>
+            </dl>
+        </div>
+    </section>
+
+    <button class="btn btn-primary btn-block" type="button" onclick="subscribe()"
+            th:if="${status == 'WAITING'}">🔔 호출 알림 받기</button>
+
+    <form th:if="${waiting.status.canCancel()}"
+          th:action="@{/waitings/cancel}" method="post" onsubmit="return confirm('웨이팅을 취소할까요?')">
         <input type="hidden" name="ticketToken" th:value="${waiting.ticketToken}">
-        <button type="submit">웨이팅 취소</button>
+        <button class="btn btn-danger btn-block" type="submit">웨이팅 취소</button>
     </form>
-    <button type="button" onclick="subscribe()">호출 알림 받기</button>
-    <a th:href="@{/admin/stores/{id}(id=${waiting.store.id})}">admin</a>
+
+    <a class="footer-link" th:href="@{/admin/stores/{id}(id=${waiting.store.id})}">관리자</a>
+</main>
 
     <script th:inline="javascript">
         const publicKey = [[${vapidPublicKey}]]
